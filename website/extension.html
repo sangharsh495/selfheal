@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SelfHeal — Download VS Code Extension</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+  <!-- Navbar (same as index.html) -->
+  <nav class="navbar">
+    <a href="index.html" class="logo">
+      <span class="logo-icon">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="#fff"><path d="M8 1a7 7 0 110 14A7 7 0 018 1zm2.85 4.65a.75.75 0 00-1.07.13l-2.98 3.83-1.38-1.38a.75.75 0 00-1.06 1.06l2 2a.75.75 0 001.12-.08l3.5-4.5a.75.75 0 00-.13-1.06z"/></svg>
+      </span>
+      <span class="logo-text">SelfHeal</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="extension.html" class="nav-link active">Extension</a>
+      <a href="index.html#features" class="nav-link">Features</a>
+      <a href="index.html#how-it-works" class="nav-link">How it Works</a>
+      <a href="https://github.com/srujakwarbhuvan/SelfHeal" target="_blank" class="nav-link">GitHub</a>
+      <a href="selfheal-vscode-3.2.0.vsix" download class="nav-btn">Download</a>
+    </div>
+  </nav>
+
+  <!-- Extension Hero -->
+  <section class="ext-hero">
+    <div class="ext-hero-inner">
+      <div class="ext-icon">
+        <svg width="44" height="44" viewBox="0 0 16 16" fill="#fff"><path d="M8 1a7 7 0 110 14A7 7 0 018 1zm2.85 4.65a.75.75 0 00-1.07.13l-2.98 3.83-1.38-1.38a.75.75 0 00-1.06 1.06l2 2a.75.75 0 001.12-.08l3.5-4.5a.75.75 0 00-.13-1.06z"/></svg>
+      </div>
+      <div class="ext-info">
+        <h1>SelfHeal</h1>
+        <div class="ext-meta">
+          <strong>selfheal</strong> &middot; v3.2.0 &middot; VS Code Extension
+        </div>
+        <p class="ext-desc">AI-powered debugging intelligence for VS Code. Run any command with <code>selfheal</code>, auto-diagnose errors with Gemini AI, get file-level fixes, and heal broken test selectors in real time.</p>
+        <div class="ext-badges">
+          <span class="ext-badge cyan">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0114.25 15H1.75A1.75 1.75 0 010 13.25V2.75z"/></svg>
+            VS Code 1.80+
+          </span>
+          <span class="ext-badge green">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 110 16A8 8 0 018 0zm3.78 4.22a.75.75 0 00-1.06 0L7 7.94 5.28 6.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 000-1.06z"/></svg>
+            Gemini AI
+          </span>
+          <span class="ext-badge purple">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6V2z"/></svg>
+            Playwright
+          </span>
+        </div>
+        <div class="ext-actions">
+          <a href="selfheal-vscode-3.2.0.vsix" download class="btn-primary pulse">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a.75.75 0 01.75.75v7.69l2.72-2.72a.75.75 0 011.06 1.06l-4 4a.75.75 0 01-1.06 0l-4-4a.75.75 0 011.06-1.06L7.25 8.44V.75A.75.75 0 018 0zM1 12.25a.75.75 0 011.5 0v.25h11v-.25a.75.75 0 011.5 0v1A.75.75 0 0114.25 14H1.75a.75.75 0 01-.75-.75v-1z"/></svg>
+            Download .vsix
+          </a>
+          <a href="https://github.com/srujakwarbhuvan/SelfHeal" target="_blank" class="btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            View Source
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Installation Steps -->
+  <section class="install-section">
+    <div class="install-box">
+      <div class="install-title">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="var(--accent-cyan)"><path d="M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0114.25 15H1.75A1.75 1.75 0 010 13.25V2.75zm1.75-.25a.25.25 0 00-.25.25v10.5c0 .138.112.25.25.25h12.5a.25.25 0 00.25-.25V2.75a.25.25 0 00-.25-.25H1.75zM7.25 8l-3.3 2.26a.75.75 0 01-.85-1.24L5.68 7.5 3.1 5.98a.75.75 0 11.85-1.24L7.25 7a.75.75 0 010 1zm1.5 2.25a.75.75 0 000 1.5h3.5a.75.75 0 000-1.5h-3.5z"/></svg>
+        Installation
+      </div>
+
+      <div class="install-step">
+        <div class="install-num">1</div>
+        <div class="install-text">
+          <strong>Download</strong> the .vsix file above, or install via CLI:
+          <div class="install-cmd">
+            <span class="prompt">$</span>
+            <span>code --install-extension selfheal-vscode-3.2.0.vsix --force</span>
+            <button class="copy-btn" onclick="navigator.clipboard.writeText('code --install-extension selfheal-vscode-3.2.0.vsix --force');this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1500);">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="install-step">
+        <div class="install-num">2</div>
+        <div class="install-text">
+          <strong>Reload VS Code</strong> &mdash; press <code>Ctrl+Shift+P</code> &rarr; type <strong>Reload Window</strong> &rarr; Enter
+        </div>
+      </div>
+
+      <div class="install-step">
+        <div class="install-num">3</div>
+        <div class="install-text">
+          <strong>Open the sidebar</strong> &mdash; click the beaker icon in the Activity Bar, or press <code>Ctrl+Shift+A</code>
+        </div>
+      </div>
+
+      <div class="install-step">
+        <div class="install-num">4</div>
+        <div class="install-text">
+          <strong>Set your Gemini API key</strong> in the Settings section, or add <code>GEMINI_API_KEY=...</code> to your workspace <code>.env</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sidebar Preview -->
+  <section class="preview-section">
+    <h2>What you get in the sidebar</h2>
+    <div class="preview-grid">
+      <!-- Config Tab -->
+      <div class="preview-card">
+        <div class="preview-bar">
+          <div class="preview-dot" style="background:var(--accent-cyan);"></div>
+          <span class="preview-tab-title">Config Tab</span>
+        </div>
+        <div class="preview-body">
+          <p class="preview-intro">Run any command with the <code>selfheal</code> prefix. Errors are auto-captured and diagnosed by AI.</p>
+          <div class="preview-cmd"><span class="preview-prefix">selfheal</span> <span>npm run build</span></div>
+          <div class="preview-cmd"><span class="preview-prefix">selfheal</span> <span>npm test</span></div>
+          <div class="preview-cmd"><span class="preview-prefix">selfheal</span> <span>npm run dev</span></div>
+          <div class="preview-cmd"><span class="preview-prefix">selfheal</span> <span>npm install</span></div>
+          <p class="preview-note">Each command shows live terminal output with Stop, Clear, Open in Terminal, and View Error buttons.</p>
+        </div>
+      </div>
+      <!-- Errors Tab -->
+      <div class="preview-card">
+        <div class="preview-bar">
+          <div class="preview-dot" style="background:#f85149;"></div>
+          <span class="preview-tab-title">Errors Tab</span>
+        </div>
+        <div class="preview-body">
+          <p class="preview-intro">Failed commands appear here with AI diagnosis, suggested fix, and affected files.</p>
+          <div class="preview-err has-fix">
+            <div class="preview-err-label green">Fix Available</div>
+            <div class="preview-err-text">Module not found: Can't resolve './utils/auth'</div>
+            <div class="preview-err-file">src/utils/auth.ts &middot; src/app.ts</div>
+          </div>
+          <div class="preview-err no-fix">
+            <div class="preview-err-label red">Unresolved</div>
+            <div class="preview-err-text">TypeError: Cannot read property 'map' of undefined</div>
+            <div class="preview-err-file">src/components/List.tsx:42</div>
+          </div>
+          <p class="preview-note">Click any error card to see full output, AI diagnosis, fix command, and affected file paths.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Extension Features -->
+  <section class="ext-features">
+    <h2>Extension Features</h2>
+    <div class="ext-feat-grid">
+      <div class="ext-feat">
+        <div class="ext-feat-icon cyan">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0114.25 15H1.75A1.75 1.75 0 010 13.25V2.75zm7.25 5.25l-3.3 2.26a.75.75 0 01-.85-1.24L5.68 7.5 3.1 5.98a.75.75 0 11.85-1.24L7.25 7a.75.75 0 010 1zm1.5 2.25a.75.75 0 000 1.5h3.5a.75.75 0 000-1.5h-3.5z"/></svg>
+        </div>
+        <div>
+          <strong>Universal selfheal command</strong>
+          <p>Run <code>selfheal npm run build</code> in the sidebar or terminal. Errors are captured and diagnosed automatically.</p>
+        </div>
+      </div>
+      <div class="ext-feat">
+        <div class="ext-feat-icon purple">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 1h4v1.5h-4v11h11v-4H14v4a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 010 13.5v-11A1.5 1.5 0 011.5 1zm8 0H16v6.5h-1.5V3.56l-5.72 5.72-1.06-1.06L13.44 2.5H9.5V1z"/></svg>
+        </div>
+        <div>
+          <strong>Open in Real Terminal</strong>
+          <p>Every command has an external link button. Click to launch in VS Code's integrated terminal.</p>
+        </div>
+      </div>
+      <div class="ext-feat">
+        <div class="ext-feat-icon cyan">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8zm9-3a1 1 0 11-2 0 1 1 0 012 0zM7 7.75a.75.75 0 011.5 0v3.5a.75.75 0 01-1.5 0v-3.5z"/></svg>
+        </div>
+        <div>
+          <strong>AI Error Diagnosis</strong>
+          <p>Failed commands are sent to Gemini AI. Get explanation, fix command, and list of files to change.</p>
+        </div>
+      </div>
+      <div class="ext-feat">
+        <div class="ext-feat-icon purple">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 110 16A8 8 0 018 0zm3.78 4.22a.75.75 0 00-1.06 0L7 7.94 5.28 6.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 000-1.06z"/></svg>
+        </div>
+        <div>
+          <strong>Self-Healing Tests</strong>
+          <p>Press <code>Ctrl+Shift+H</code> to run Playwright tests. Broken selectors auto-heal with 95%+ confidence.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Requirements -->
+  <section class="reqs-section">
+    <h3>Requirements</h3>
+    <div class="reqs-list">
+      <div class="req-item">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="var(--success)"><path d="M8 0a8 8 0 110 16A8 8 0 018 0zm3.78 4.22a.75.75 0 00-1.06 0L7 7.94 5.28 6.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 000-1.06z"/></svg>
+        VS Code 1.80 or newer
+      </div>
+      <div class="req-item">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="var(--success)"><path d="M8 0a8 8 0 110 16A8 8 0 018 0zm3.78 4.22a.75.75 0 00-1.06 0L7 7.94 5.28 6.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 000-1.06z"/></svg>
+        Node.js 18+
+      </div>
+      <div class="req-item">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="var(--success)"><path d="M8 0a8 8 0 110 16A8 8 0 018 0zm3.78 4.22a.75.75 0 00-1.06 0L7 7.94 5.28 6.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 000-1.06z"/></svg>
+        Gemini API key (free tier works)
+      </div>
+      <div class="req-item">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="var(--success)"><path d="M8 0a8 8 0 110 16A8 8 0 018 0zm3.78 4.22a.75.75 0 00-1.06 0L7 7.94 5.28 6.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 000-1.06z"/></svg>
+        Playwright (optional, for self-healing test runner)
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer (same as index.html) -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" style="color:var(--accent-cyan);"><path d="M8 1a7 7 0 110 14A7 7 0 018 1zm2.85 4.65a.75.75 0 00-1.07.13l-2.98 3.83-1.38-1.38a.75.75 0 00-1.06 1.06l2 2a.75.75 0 001.12-.08l3.5-4.5a.75.75 0 00-.13-1.06z"/></svg>
+        <strong>SelfHeal</strong> v3.2
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="extension.html">Extension</a>
+        <a href="https://github.com/srujakwarbhuvan/SelfHeal" target="_blank">GitHub</a>
+      </div>
+      <p class="footer-copy">Built for modern developers.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

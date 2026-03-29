@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SelfHeal — AI Debugging Intelligence for VS Code</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="#fff"><path d="M8 1a7 7 0 110 14A7 7 0 018 1zm2.85 4.65a.75.75 0 00-1.07.13l-2.98 3.83-1.38-1.38a.75.75 0 00-1.06 1.06l2 2a.75.75 0 001.12-.08l3.5-4.5a.75.75 0 00-.13-1.06z"/></svg>
+        </span>
+        <span class="logo-text">SelfHeal</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link active">Home</a>
+        <a href="extension.html" class="nav-link">Extension</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#how-it-works" class="nav-link">How it Works</a>
+        <a href="https://github.com/srujakwarbhuvan/SelfHeal" target="_blank" class="nav-link">GitHub</a>
+        <a href="extension.html" class="nav-btn">Download</a>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+      <div class="bg-gradient-spot spot-1"></div>
+      <div class="bg-gradient-spot spot-2"></div>
+
+      <div class="hero-content">
+        <div class="version-badge">v3.2 — AI Agent Mode</div>
+        <h1>Self-Healing Tests, <br/> <span class="gradient-text">Zero Human Intervention.</span></h1>
+        <p class="hero-sub">AI-powered Playwright test runner that detects broken selectors and heals them in real-time using intent-aware Gemini reasoning. Plus a VS Code extension that auto-diagnoses terminal errors.</p>
+        <div class="cta-group">
+          <a href="extension.html" class="btn-primary pulse">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a.75.75 0 01.75.75v7.69l2.72-2.72a.75.75 0 011.06 1.06l-4 4a.75.75 0 01-1.06 0l-4-4a.75.75 0 011.06-1.06L7.25 8.44V.75A.75.75 0 018 0zM1 12.25a.75.75 0 011.5 0v.25h11v-.25a.75.75 0 011.5 0v1A.75.75 0 0114.25 14H1.75a.75.75 0 01-.75-.75v-1z"/></svg>
+            Download Extension
+          </a>
+          <a href="#how-it-works" class="btn-secondary">See it in action</a>
+        </div>
+        <div class="terminal-mock">
+          <div class="mac-dots"><span></span><span></span><span></span></div>
+          <p><span class="prompt">$</span> selfheal npm run build</p>
+          <p class="dim">webpack 5.91 compiled with 1 error...</p>
+          <p class="success-line">Error diagnosed by Gemini AI — Fix: update import path in src/app.ts</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Features Section -->
+    <section id="features" class="features-section">
+      <h2>Everything you need to <span class="gradient-text">ship faster</span></h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon cyan">
+            <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 110 16A8 8 0 018 0zm3.78 4.22a.75.75 0 00-1.06 0L7 7.94 5.28 6.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 000-1.06z"/></svg>
+          </div>
+          <h3>Intent-Aware Healing</h3>
+          <p>Pass human intent to every test step. When selectors break, the AI understands the <em>goal</em>, not just the syntax — healing with 95%+ confidence.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon purple">
+            <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6V2z"/></svg>
+          </div>
+          <h3>Multi-Layer Pipeline</h3>
+          <p>Cache lookup (instant) &rarr; Local DOM heuristics &rarr; Gemini 2.5 Flash AI. Most heals resolve locally without any API call.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon cyan">
+            <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0114.25 15H1.75A1.75 1.75 0 010 13.25V2.75zm7.25 5.25l-3.3 2.26a.75.75 0 01-.85-1.24L5.68 7.5 3.1 5.98a.75.75 0 11.85-1.24L7.25 7a.75.75 0 010 1zm1.5 2.25a.75.75 0 000 1.5h3.5a.75.75 0 000-1.5h-3.5z"/></svg>
+          </div>
+          <h3>Terminal Error Capture</h3>
+          <p>Run <code>selfheal npm run build</code> — any errors are auto-diagnosed by AI and shown as fixable cards with one-click apply.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon purple">
+            <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M3.75 1A1.75 1.75 0 002 2.75v10.5c0 .966.784 1.75 1.75 1.75h8.5A1.75 1.75 0 0014 13.25V4.664a1.75 1.75 0 00-.513-1.237L11.573 1.49A1.75 1.75 0 0010.336 1H3.75z"/></svg>
+          </div>
+          <h3>File-Level Fixes</h3>
+          <p>AI tells you exactly which files to change. Click file paths in the sidebar to jump directly to the problem in your editor.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon cyan">
+            <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 1h4v1.5h-4v11h11v-4H14v4a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 010 13.5v-11A1.5 1.5 0 011.5 1zm8 0H16v6.5h-1.5V3.56l-5.72 5.72-1.06-1.06L13.44 2.5H9.5V1z"/></svg>
+          </div>
+          <h3>Real Terminal Integration</h3>
+          <p>Every command has an "Open in Terminal" button. Click to launch in VS Code's real integrated terminal with full interactive support.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon purple">
+            <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 110 16A8 8 0 018 0z M9.5 4.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zm-2.25 3a.75.75 0 011.5 0v4a.75.75 0 01-1.5 0v-4z"/></svg>
+          </div>
+          <h3>CI/CD Ready</h3>
+          <p>Run with <code>--ci</code> flag for JSON output, proper exit codes, and zero interactive prompts. Plug into any pipeline.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it Works / Showcase -->
+    <section id="how-it-works" class="showcase-section">
+      <div class="showcase-left">
+        <h2>Powered by <span class="gradient-text">Gemini 2.5 Flash</span></h2>
+        <p>Multi-key API rotation with exponential backoff. Screenshot context for visual grounding. Intent-aware prompts that understand what your test <em>means</em>, not just what it <em>says</em>.</p>
+        <div class="command-pills">
+          <span class="pill">/debug</span>
+          <span class="pill">/fix</span>
+          <span class="pill">/heal</span>
+          <span class="pill">/explain</span>
+          <span class="pill">/analyze</span>
+          <span class="pill">/refactor</span>
+          <span class="pill">/generate</span>
+        </div>
+      </div>
+      <div class="showcase-panel">
+        <div class="panel-bar">
+          <span class="panel-tab active">Terminal</span>
+          <span class="panel-tab">Errors</span>
+        </div>
+        <div class="panel-content typed-out-container">
+          <p class="user-msg"><strong>You:</strong> /debug</p>
+          <p class="ai-msg"><strong>SelfHeal AI:</strong> I found the root cause! The variable <code>token</code> is deeply nested but undefined here. I recommend adding optional chaining. <br/><br/><code>const auth = req?.headers?.token;</code></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Banner -->
+    <section class="cta-banner">
+      <h2>Ready to stop debugging manually?</h2>
+      <p>Install the VS Code extension and let AI handle your errors.</p>
+      <a href="extension.html" class="btn-primary pulse" style="font-size:16px;padding:14px 36px;">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a.75.75 0 01.75.75v7.69l2.72-2.72a.75.75 0 011.06 1.06l-4 4a.75.75 0 01-1.06 0l-4-4a.75.75 0 011.06-1.06L7.25 8.44V.75A.75.75 0 018 0zM1 12.25a.75.75 0 011.5 0v.25h11v-.25a.75.75 0 011.5 0v1A.75.75 0 0114.25 14H1.75a.75.75 0 01-.75-.75v-1z"/></svg>
+        Get the Extension
+      </a>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-logo">
+          <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" style="color:var(--accent-cyan);"><path d="M8 1a7 7 0 110 14A7 7 0 018 1zm2.85 4.65a.75.75 0 00-1.07.13l-2.98 3.83-1.38-1.38a.75.75 0 00-1.06 1.06l2 2a.75.75 0 001.12-.08l3.5-4.5a.75.75 0 00-.13-1.06z"/></svg>
+          <strong>SelfHeal</strong> v3.2
+        </div>
+        <div class="footer-links">
+          <a href="index.html">Home</a>
+          <a href="extension.html">Extension</a>
+          <a href="https://github.com/srujakwarbhuvan/SelfHeal" target="_blank">GitHub</a>
+        </div>
+        <p class="footer-copy">Built for modern developers.</p>
+      </div>
+    </footer>
+
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

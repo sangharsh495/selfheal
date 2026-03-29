@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SelfHeal</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --bg:#0e1117;--surface:#161b22;--surface2:#1c2333;--surface3:#242d3d;--surface4:#2d3548;
+      --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.10);--border3:rgba(255,255,255,0.15);
+      --text:#e6edf3;--text2:#c9d1d9;--text-dim:#8b949e;--muted:#484f58;
+      --accent:#58a6ff;--accent-dim:rgba(88,166,255,0.10);--accent-glow:rgba(88,166,255,0.25);
+      --green:#3fb950;--green-dim:rgba(63,185,80,0.10);
+      --red:#f85149;--red-dim:rgba(248,81,73,0.10);
+      --amber:#d29922;--amber-dim:rgba(210,153,34,0.10);
+      --purple:#bc8cff;--purple-dim:rgba(188,140,255,0.10);
+      --r:6px;--r-lg:10px;
+      --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+      --mono:'SF Mono','Cascadia Code','Consolas',monospace;
+      --shadow:0 2px 12px rgba(0,0,0,0.4);
+    }
+    html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;overflow:hidden;}
+    button{cursor:pointer;border:none;outline:none;font-family:var(--sans);background:none;color:var(--text);}
+    input,select,textarea{outline:none;font-family:var(--mono);}
+    ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px;}::-webkit-scrollbar-thumb:hover{background:var(--surface4);}
+
+    .shell{display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+
+    /* ── HEADER ── */
+    .header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--border2);flex-shrink:0;}
+    .header-icon{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--green),var(--accent));display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .header-icon svg{width:12px;height:12px;fill:#fff;}
+    .header-title{font-size:13px;font-weight:700;color:var(--text);letter-spacing:-0.01em;flex:1;}
+    .header-ver{font-size:9px;color:var(--muted);font-family:var(--mono);}
+    .header-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;opacity:0.8;}
+    .header-dot.busy{background:var(--amber);animation:pulse 1.5s infinite;}
+    @keyframes pulse{0%,100%{opacity:0.8;}50%{opacity:0.3;}}
+
+    /* ── TABS ── */
+    .tab-row{display:flex;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;}
+    .tab{flex:1;padding:10px 0;font-size:11px;font-weight:600;color:var(--muted);text-align:center;transition:all 0.15s;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;}
+    .tab:hover{color:var(--text-dim);background:rgba(255,255,255,0.02);}
+    .tab.active{color:var(--text);}
+    .tab.active::after{content:'';position:absolute;bottom:0;left:12%;right:12%;height:2px;background:var(--accent);border-radius:1px;}
+    .tab-count{font-size:9px;font-weight:700;background:var(--red-dim);color:var(--red);padding:1px 6px;border-radius:8px;display:none;font-family:var(--mono);}
+    .tab-panel{display:none;flex:1;flex-direction:column;min-height:0;overflow:hidden;}
+    .tab-panel.active{display:flex;}
+
+    /* ── SCROLL ── */
+    .scroll-area{flex:1;overflow-y:auto;padding:12px 14px;}
+
+    /* ── SECTION TOGGLE ── */
+    .section{margin-bottom:14px;}
+    .section-hdr{display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;user-select:none;}
+    .section-hdr:hover .section-lbl{color:var(--text);}
+    .section-chev{width:14px;height:14px;display:flex;align-items:center;justify-content:center;transition:transform 0.15s;flex-shrink:0;color:var(--muted);}
+    .section-chev svg{width:8px;height:8px;fill:currentColor;}
+    .section.collapsed .section-chev{transform:rotate(-90deg);}
+    .section.collapsed .section-body{display:none;}
+    .section-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-dim);flex:1;transition:color 0.15s;}
+    .section-cnt{font-size:9px;font-family:var(--mono);color:var(--muted);}
+
+    /* ═══════════════════════════════════════════
+       CONFIG TAB
+       ═══════════════════════════════════════════ */
+
+    /* ── Command Input ── */
+    .cmd-row{display:flex;align-items:center;gap:0;margin-bottom:12px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;transition:border-color 0.15s;}
+    .cmd-row:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-dim);}
+    .cmd-prefix{padding:8px 8px 8px 12px;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--green);white-space:nowrap;flex-shrink:0;user-select:none;}
+    .cmd-input{flex:1;padding:8px 4px;background:transparent;border:none;color:var(--text);font-size:12px;font-family:var(--mono);}
+    .cmd-input::placeholder{color:var(--muted);}
+    .cmd-run{padding:6px 12px;margin:3px;border-radius:4px;font-size:10px;font-weight:700;background:var(--accent);color:#fff;transition:all 0.12s;flex-shrink:0;}
+    .cmd-run:hover{box-shadow:0 0 10px var(--accent-glow);}
+
+    /* ── Quick Commands ── */
+    .qc-grid{display:flex;flex-direction:column;gap:2px;}
+    .qc-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:var(--r);cursor:pointer;transition:all 0.12s;}
+    .qc-item:hover{background:var(--surface2);}
+    .qc-item:active{background:var(--surface3);}
+    .qc-item.running{background:var(--amber-dim);pointer-events:none;}
+    .qc-icon{width:26px;height:26px;border-radius:var(--r);background:var(--surface2);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text-dim);transition:all 0.12s;}
+    .qc-item:hover .qc-icon{background:var(--accent-dim);color:var(--accent);}
+    .qc-icon svg{width:12px;height:12px;fill:currentColor;}
+    .qc-body{flex:1;min-width:0;}
+    .qc-name{font-size:11px;font-weight:600;color:var(--text2);font-family:var(--mono);}
+    .qc-desc{font-size:9px;color:var(--muted);margin-top:1px;}
+    .qc-actions{display:flex;gap:2px;opacity:0;transition:opacity 0.12s;}
+    .qc-item:hover .qc-actions{opacity:1;}
+    .qc-act{width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all 0.1s;}
+    .qc-act:hover{background:var(--surface3);color:var(--accent);}
+    .qc-act svg{width:11px;height:11px;fill:currentColor;}
+
+    /* ── Terminal Box ── */
+    .term-box{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r-lg);overflow:hidden;margin-bottom:12px;}
+    .term-bar{display:flex;align-items:center;gap:4px;padding:5px 10px;background:var(--surface);border-bottom:1px solid var(--border);}
+    .term-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+    .term-dot.idle{background:var(--muted);}
+    .term-dot.run{background:var(--amber);box-shadow:0 0 6px rgba(210,153,34,0.5);animation:pulse 1.5s infinite;}
+    .term-dot.ok{background:var(--green);}
+    .term-dot.err{background:var(--red);}
+    .term-label{font-size:10px;font-weight:600;color:var(--text-dim);flex:1;font-family:var(--mono);}
+    .term-btn{width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all 0.12s;}
+    .term-btn:hover{background:var(--surface3);color:var(--text);}
+    .term-btn svg{width:11px;height:11px;fill:currentColor;}
+    .term-btn.stop{color:var(--red);}
+    .term-btn.stop:hover{background:var(--red-dim);}
+    .term-btn.error-link{color:var(--red);}
+    .term-btn.error-link:hover{background:var(--red-dim);}
+
+    .term-out{max-height:220px;min-height:40px;overflow-y:auto;padding:8px 10px;font-family:var(--mono);font-size:10.5px;line-height:1.65;}
+    .term-out.min{max-height:0;min-height:0;padding:0 10px;overflow:hidden;}
+    .tl{padding:1px 0;word-break:break-all;}
+    .tl.stdout{color:var(--text-dim);}
+    .tl.stderr{color:var(--red);}
+    .tl.info{color:var(--accent);}
+    .tl.ok{color:var(--green);}
+    .tl.warn{color:var(--amber);}
+    .tl.cmd{color:var(--text);font-weight:600;}
+    .term-empty{color:var(--muted);font-style:italic;padding:8px 0;font-size:10px;}
+
+    /* ── History ── */
+    .h-item{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:var(--r);cursor:pointer;transition:all 0.12s;}
+    .h-item:hover{background:var(--surface2);}
+    .h-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+    .h-dot.ok{background:var(--green);}
+    .h-dot.fail{background:var(--red);}
+    .h-dot.stop{background:var(--muted);}
+    .h-body{flex:1;min-width:0;}
+    .h-cmd{font-family:var(--mono);font-size:10px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .h-meta{font-size:9px;color:var(--muted);margin-top:1px;}
+    .h-tag{font-size:8px;font-weight:700;padding:2px 6px;border-radius:4px;font-family:var(--mono);flex-shrink:0;}
+    .h-tag.ok{background:var(--green-dim);color:var(--green);}
+    .h-tag.fail{background:var(--red-dim);color:var(--red);}
+    .h-empty{text-align:center;padding:16px;color:var(--muted);font-size:10px;font-style:italic;}
+
+    /* ── Settings ── */
+    .cfg-row{margin-bottom:8px;}
+    .cfg-lbl{font-size:10px;font-weight:600;color:var(--text2);margin-bottom:4px;}
+    .cfg-in{width:100%;padding:6px 10px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);font-size:11px;transition:border-color 0.15s;}
+    .cfg-in:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-dim);}
+    .cfg-hint{font-size:9px;color:var(--muted);margin-top:2px;line-height:1.4;}
+    .cfg-save{padding:7px 16px;border-radius:var(--r);font-size:10px;font-weight:600;background:var(--accent);color:#fff;transition:all 0.12s;margin-top:4px;}
+    .cfg-save:hover{box-shadow:0 0 10px var(--accent-glow);}
+
+    /* ═══════════════════════════════════════════
+       ERRORS TAB
+       ═══════════════════════════════════════════ */
+    .err-header{padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+    .err-title{font-size:11px;font-weight:700;color:var(--text2);}
+    .err-count{font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--red-dim);color:var(--red);font-family:var(--mono);}
+    .err-list{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px;}
+    .err-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:10px;padding:40px 20px;}
+    .err-empty-icon{color:var(--green);opacity:0.35;}
+    .err-empty-icon svg{width:36px;height:36px;fill:currentColor;}
+    .err-empty-text{font-size:11px;color:var(--muted);text-align:center;line-height:1.7;}
+
+    /* Error Card */
+    .ec{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px;cursor:pointer;transition:all 0.15s;animation:fadeIn .2s ease;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+    .ec:hover{border-color:var(--border3);background:var(--surface2);}
+    .ec.has-fix{border-left:3px solid var(--green);}
+    .ec.no-fix{border-left:3px solid var(--red);}
+    .ec-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;}
+    .ec-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+    .ec-dot.fix{background:var(--green);}
+    .ec-dot.nofix{background:var(--red);}
+    .ec-info{flex:1;min-width:0;}
+    .ec-cmd{font-family:var(--mono);font-size:10px;color:var(--accent);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .ec-msg{font-size:11px;color:var(--red);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:0.85;}
+    .ec-time{font-size:9px;color:var(--muted);font-family:var(--mono);flex-shrink:0;}
+    .ec-tags{display:flex;align-items:center;gap:6px;margin-top:8px;}
+    .ec-tag{font-size:8px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:0.03em;}
+    .ec-tag.fix{background:var(--green-dim);color:var(--green);}
+    .ec-tag.nofix{background:var(--red-dim);color:var(--red);}
+    .ec-diag{margin-top:8px;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);font-size:10px;line-height:1.5;color:var(--text-dim);}
+    .ec-diag-lbl{color:var(--accent);font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px;display:block;}
+    .ec-fix{font-family:var(--mono);color:var(--green);font-size:10px;}
+    .ec-files{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;}
+    .ec-file{font-family:var(--mono);font-size:9px;color:var(--accent);padding:3px 8px;background:var(--accent-dim);border-radius:4px;cursor:pointer;transition:background 0.1s;display:flex;align-items:center;gap:4px;}
+    .ec-file:hover{background:rgba(88,166,255,0.18);}
+    .ec-file svg{width:10px;height:10px;fill:currentColor;}
+
+    /* ── Detail Overlay ── */
+    .detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:200;display:none;align-items:stretch;justify-content:flex-end;}
+    .detail-overlay.show{display:flex;}
+    .detail-panel{width:100%;max-width:420px;background:var(--surface);border-left:1px solid var(--border2);overflow-y:auto;animation:slideIn .2s ease;}
+    @keyframes slideIn{from{transform:translateX(16px);opacity:0;}to{transform:none;opacity:1;}}
+    .dp-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:1;}
+    .dp-title{font-size:13px;font-weight:700;}
+    .dp-close{width:26px;height:26px;border-radius:6px;background:var(--surface2);color:var(--text-dim);font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.12s;}
+    .dp-close:hover{color:var(--red);background:var(--red-dim);}
+    .dp-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px;}
+    .dp-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:5px;}
+    .dp-code{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);padding:10px;font-family:var(--mono);font-size:10.5px;line-height:1.6;overflow-x:auto;white-space:pre-wrap;word-break:break-all;}
+    .dp-code.err{color:var(--red);}
+    .dp-code.fix{color:var(--green);}
+    .dp-code.cmd{color:var(--accent);}
+    .dp-explain{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;font-size:11px;line-height:1.7;color:var(--text-dim);}
+    .dp-file{display:flex;align-items:center;gap:6px;padding:5px 8px;background:var(--accent-dim);border:1px solid rgba(88,166,255,0.12);border-radius:var(--r);font-family:var(--mono);font-size:10px;color:var(--accent);cursor:pointer;margin-bottom:3px;transition:all 0.12s;}
+    .dp-file:hover{background:rgba(88,166,255,0.15);}
+    .dp-file svg{width:11px;height:11px;fill:currentColor;flex-shrink:0;}
+    .dp-btn{width:100%;padding:9px;border-radius:var(--r);font-size:11px;font-weight:600;transition:all 0.12s;margin-top:2px;}
+    .dp-btn.primary{background:var(--accent);color:#fff;}
+    .dp-btn.primary:hover{box-shadow:0 0 12px var(--accent-glow);}
+    .dp-btn.green{background:var(--green);color:#000;}
+    .dp-btn.green:hover{box-shadow:0 0 12px rgba(63,185,80,0.3);}
+    .dp-btn.ghost{background:var(--surface2);color:var(--text-dim);border:1px solid var(--border2);}
+    .dp-btn.ghost:hover{color:var(--text);border-color:var(--border3);}
+
+    /* ── Toast ── */
+    .toast-box{position:fixed;top:8px;right:8px;z-index:300;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+    .toast{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-lg);padding:10px 14px;max-width:270px;box-shadow:var(--shadow);pointer-events:all;cursor:pointer;animation:toastIn .25s ease;display:flex;align-items:flex-start;gap:8px;}
+    @keyframes toastIn{from{opacity:0;transform:translateX(16px);}to{opacity:1;transform:none;}}
+    .toast.error{border-left:3px solid var(--red);}
+    .toast.success{border-left:3px solid var(--green);}
+    .toast.warning{border-left:3px solid var(--amber);}
+    .toast-body{flex:1;}
+    .toast-t{font-size:11px;font-weight:600;color:var(--text);margin-bottom:2px;}
+    .toast-m{font-size:10px;color:var(--text-dim);line-height:1.4;}
+    .toast-a{margin-top:4px;padding:3px 8px;border-radius:4px;font-size:9px;font-weight:700;background:var(--accent-dim);color:var(--accent);cursor:pointer;display:inline-block;}
+    .toast.out{animation:toastOut .25s ease forwards;}
+    @keyframes toastOut{to{opacity:0;transform:translateX(16px);}}
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-icon">
+      <svg viewBox="0 0 16 16"><path d="M8 1a7 7 0 110 14A7 7 0 018 1zm2.85 4.65a.75.75 0 00-1.07.13l-2.98 3.83-1.38-1.38a.75.75 0 00-1.06 1.06l2 2a.75.75 0 001.12-.08l3.5-4.5a.75.75 0 00-.13-1.06z"/></svg>
+    </div>
+    <span class="header-title">SelfHeal</span>
+    <span class="header-ver">v3.1</span>
+    <div class="header-dot" id="headerDot" title="Ready"></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tab-row">
+    <button class="tab active" data-tab="config" onclick="switchTab('config',this)">Config</button>
+    <button class="tab" data-tab="errors" onclick="switchTab('errors',this)">
+      Errors <span class="tab-count" id="errBadge">0</span>
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       CONFIG TAB
+       ═══════════════════════════════════ -->
+  <div class="tab-panel active" id="panel-config">
+    <div class="scroll-area">
+
+      <!-- Command Input -->
+      <div class="cmd-row">
+        <span class="cmd-prefix">selfheal</span>
+        <input class="cmd-input" id="cmdInput" placeholder="npm run build" onkeydown="if(event.key==='Enter')runCustom()"/>
+        <button class="cmd-run" onclick="runCustom()">Run</button>
+      </div>
+
+      <!-- Terminal Output -->
+      <div class="term-box" id="termBox">
+        <div class="term-bar">
+          <span class="term-dot idle" id="termDot"></span>
+          <span class="term-label" id="termLabel">Terminal</span>
+          <!-- Stop -->
+          <button class="term-btn stop" id="stopBtn" onclick="stopCmd()" style="display:none;" title="Stop">
+            <svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="1"/></svg>
+          </button>
+          <!-- View error in Errors tab -->
+          <button class="term-btn error-link" id="errLinkBtn" onclick="goToLastError()" style="display:none;" title="View error details">
+            <svg viewBox="0 0 16 16"><path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8zm9-3a1 1 0 11-2 0 1 1 0 012 0zM7 7.75a.75.75 0 011.5 0v3.5a.75.75 0 01-1.5 0v-3.5z"/></svg>
+          </button>
+          <!-- Clear -->
+          <button class="term-btn" onclick="clearTerm()" title="Clear">
+            <svg viewBox="0 0 16 16"><path d="M3.72 3.72a.75.75 0 011.06 0L8 6.94l3.22-3.22a.75.75 0 111.06 1.06L9.06 8l3.22 3.22a.75.75 0 11-1.06 1.06L8 9.06l-3.22 3.22a.75.75 0 01-1.06-1.06L6.94 8 3.72 4.78a.75.75 0 010-1.06z"/></svg>
+          </button>
+          <!-- Toggle -->
+          <button class="term-btn" onclick="toggleTerm()" id="termToggle" title="Toggle">
+            <svg viewBox="0 0 16 16"><path d="M3 9.5L8 5l5 4.5H3z"/></svg>
+          </button>
+          <!-- Open in real terminal -->
+          <button class="term-btn" onclick="openLastInTerminal()" title="Open in VS Code terminal">
+            <svg viewBox="0 0 16 16"><path d="M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0114.25 15H1.75A1.75 1.75 0 010 13.25V2.75zm1.75-.25a.25.25 0 00-.25.25v10.5c0 .138.112.25.25.25h12.5a.25.25 0 00.25-.25V2.75a.25.25 0 00-.25-.25H1.75zM7.25 8l-3.3 2.26a.75.75 0 01-.85-1.24L5.68 7.5 3.1 5.98a.75.75 0 11.85-1.24L7.25 7a.75.75 0 010 1zm1.5 2.25a.75.75 0 000 1.5h3.5a.75.75 0 000-1.5h-3.5z"/></svg>
+          </button>
+        </div>
+        <div class="term-out" id="termOut">
+          <div class="term-empty">Run a command to see output here.</div>
+        </div>
+      </div>
+
+      <!-- Quick Commands -->
+      <div class="section" id="secQuick">
+        <div class="section-hdr" onclick="toggleSection('secQuick')">
+          <div class="section-chev"><svg viewBox="0 0 10 10"><path d="M2 1l5 4-5 4V1z"/></svg></div>
+          <span class="section-lbl">Quick Commands</span>
+        </div>
+        <div class="section-body">
+          <div class="qc-grid" id="qcGrid"></div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="section collapsed" id="secHist">
+        <div class="section-hdr" onclick="toggleSection('secHist')">
+          <div class="section-chev"><svg viewBox="0 0 10 10"><path d="M2 1l5 4-5 4V1z"/></svg></div>
+          <span class="section-lbl">History</span>
+          <span class="section-cnt" id="histCnt">0</span>
+        </div>
+        <div class="section-body">
+          <div id="histList"><div class="h-empty" id="histEmpty">No commands run yet</div></div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="section collapsed" id="secCfg">
+        <div class="section-hdr" onclick="toggleSection('secCfg')">
+          <div class="section-chev"><svg viewBox="0 0 10 10"><path d="M2 1l5 4-5 4V1z"/></svg></div>
+          <span class="section-lbl">Settings</span>
+        </div>
+        <div class="section-body">
+          <div class="cfg-row">
+            <div class="cfg-lbl">Gemini API Key</div>
+            <input class="cfg-in" id="cfgKey" type="password" placeholder="AIzaSy..."/>
+            <div class="cfg-hint">Required for AI error diagnosis</div>
+          </div>
+          <div class="cfg-row">
+            <div class="cfg-lbl">Confidence Threshold</div>
+            <input class="cfg-in" id="cfgThresh" type="number" min="50" max="99" value="80" style="width:90px;"/>
+            <div class="cfg-hint">Heals below this % need manual review</div>
+          </div>
+          <button class="cfg-save" onclick="saveConfig()">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       ERRORS TAB
+       ═══════════════════════════════════ -->
+  <div class="tab-panel" id="panel-errors">
+    <div class="err-header">
+      <span class="err-title">Error Diagnostics</span>
+      <span class="err-count" id="errCount">0</span>
+    </div>
+    <div class="err-list" id="errList">
+      <div class="err-empty" id="errEmpty">
+        <div class="err-empty-icon"><svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 110 16A8 8 0 018 0zm3.78 4.22a.75.75 0 00-1.06 0L7 7.94 5.28 6.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 000-1.06z"/></svg></div>
+        <div class="err-empty-text">
+          No errors captured yet.<br><br>
+          Run commands with <code style="font-family:var(--mono);color:var(--green);font-size:10px;background:var(--green-dim);padding:2px 6px;border-radius:4px;">selfheal &lt;command&gt;</code><br>
+          in Config or in your terminal.<br><br>
+          Failed commands are auto-diagnosed<br>and shown here with file-level fixes.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast-box" id="toastBox"></div>
+
+<!-- Detail Overlay -->
+<div class="detail-overlay" id="detailOverlay" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-panel">
+    <div class="dp-hdr">
+      <span class="dp-title" id="dpTitle">Error Details</span>
+      <button class="dp-close" onclick="closeDetail()">&times;</button>
+    </div>
+    <div class="dp-body" id="dpBody"></div>
+  </div>
+</div>
+
+<script src="chat.js"></script>
+<script src="ui.js"></script>
+<script src="ws-client.js"></script>
+<script src="terminal.js"></script>
+
+<script>
+/* ─── STATE ─── */
+let termRunning = false, termMinimized = false, lastCmd = '', lastHadError = false;
+const history = [], errors = [];
+
+/* ─── TABS ─── */
+function switchTab(t, b) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(x => x.classList.remove('active'));
+  (b || document.querySelector(`.tab[data-tab="${t}"]`))?.classList.add('active');
+  document.getElementById('panel-' + t)?.classList.add('active');
+}
+
+/* ─── SECTIONS ─── */
+function toggleSection(id) { document.getElementById(id)?.classList.toggle('collapsed'); }
+
+/* ─── TOAST ─── */
+let _tid = 0;
+function toast(type, title, msg, actLabel, actFn) {
+  const id = 't' + (++_tid), el = document.createElement('div');
+  el.className = 'toast ' + type; el.id = id;
+  el.innerHTML = `<div class="toast-body"><div class="toast-t">${title}</div><div class="toast-m">${msg}</div>${actLabel ? `<span class="toast-a" id="${id}a">${actLabel}</span>` : ''}</div>`;
+  document.getElementById('toastBox').appendChild(el);
+  if (actFn) document.getElementById(id + 'a').onclick = e => { e.stopPropagation(); actFn(); dismissToast(id); };
+  el.onclick = () => dismissToast(id);
+  setTimeout(() => dismissToast(id), 6000);
+}
+function dismissToast(id) { const el = document.getElementById(id); if (!el) return; el.classList.add('out'); setTimeout(() => el.remove(), 250); }
+function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+/* ─── QUICK COMMANDS ─── */
+const QUICK_CMDS = [
+  { cmd: 'npm run dev',   desc: 'Start dev server',        icon: 'play' },
+  { cmd: 'npm run build', desc: 'Build project',           icon: 'pkg' },
+  { cmd: 'npm test',      desc: 'Run tests',               icon: 'check' },
+  { cmd: 'npm start',     desc: 'Start application',       icon: 'play' },
+  { cmd: 'npm install',   desc: 'Install dependencies',    icon: 'plus' },
+  { cmd: 'npm run lint',  desc: 'Lint code',               icon: 'search' },
+];
+
+const ICONS = {
+  play: '<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6V2z"/></svg>',
+  pkg: '<svg viewBox="0 0 16 16"><path d="M1.75 1A1.75 1.75 0 000 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0016 13.25v-8.5A1.75 1.75 0 0014.25 3H7.5a.25.25 0 01-.2-.1L5.8 1H1.75z"/></svg>',
+  check: '<svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 110 16A8 8 0 018 0zm3.78 4.22a.75.75 0 00-1.06 0L7 7.94 5.28 6.22a.75.75 0 00-1.06 1.06l2.25 2.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 000-1.06z"/></svg>',
+  plus: '<svg viewBox="0 0 16 16"><path d="M8 0a.75.75 0 01.75.75V7.5h6.75a.75.75 0 010 1.5H8.75v6.75a.75.75 0 01-1.5 0V9H.5a.75.75 0 010-1.5h6.75V.75A.75.75 0 018 0z"/></svg>',
+  search: '<svg viewBox="0 0 16 16"><path d="M10.68 11.74a6 6 0 111.06-1.06l3.04 3.04a.75.75 0 01-1.06 1.06l-3.04-3.04zM6.5 11a4.5 4.5 0 100-9 4.5 4.5 0 000 9z"/></svg>',
+  extLink: '<svg viewBox="0 0 16 16"><path d="M1.5 1h4v1.5h-4v11h11v-4H14v4a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 010 13.5v-11A1.5 1.5 0 011.5 1zm8 0H16v6.5h-1.5V3.56l-5.72 5.72-1.06-1.06L13.44 2.5H9.5V1z"/></svg>',
+  file: '<svg viewBox="0 0 16 16"><path d="M3.75 1A1.75 1.75 0 002 2.75v10.5c0 .966.784 1.75 1.75 1.75h8.5A1.75 1.75 0 0014 13.25V4.664a1.75 1.75 0 00-.513-1.237L11.573 1.49A1.75 1.75 0 0010.336 1H3.75z"/></svg>',
+};
+
+function buildQuickCmds() {
+  const g = document.getElementById('qcGrid');
+  QUICK_CMDS.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'qc-item';
+    el.onclick = () => runCmd(c.cmd);
+    el.innerHTML = `
+      <div class="qc-icon">${ICONS[c.icon] || ICONS.play}</div>
+      <div class="qc-body"><div class="qc-name">selfheal ${c.cmd}</div><div class="qc-desc">${c.desc}</div></div>
+      <div class="qc-actions">
+        <button class="qc-act" onclick="event.stopPropagation();openInTerminal('selfheal ${c.cmd}')" title="Open in terminal">${ICONS.extLink}</button>
+      </div>`;
+    g.appendChild(el);
+  });
+}
+buildQuickCmds();
+
+/* ─── TERMINAL ─── */
+function addLine(text, type) {
+  const el = document.getElementById('termOut');
+  const empty = el.querySelector('.term-empty');
+  if (empty) empty.remove();
+  const line = document.createElement('div');
+  line.className = 'tl ' + (type || 'stdout');
+  line.textContent = text;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+function setTermState(state, label) {
+  document.getElementById('termDot').className = 'term-dot ' + state;
+  document.getElementById('termLabel').textContent = label || 'Terminal';
+  const hdr = document.getElementById('headerDot');
+  if (state === 'run') { hdr.className = 'header-dot busy'; hdr.title = 'Running...'; }
+  else { hdr.className = 'header-dot'; hdr.title = 'Ready'; }
+}
+
+function runCmd(cmd) {
+  if (termRunning) { toast('warning', 'Busy', 'Stop the current process first.'); return; }
+  termRunning = true;
+  lastCmd = cmd;
+  lastHadError = false;
+  document.getElementById('termOut').innerHTML = '';
+  addLine('$ selfheal ' + cmd, 'cmd');
+  setTermState('run', 'Running...');
+  document.getElementById('stopBtn').style.display = 'flex';
+  document.getElementById('errLinkBtn').style.display = 'none';
+  if (termMinimized) toggleTerm();
+
+  document.querySelectorAll('.qc-item').forEach(c => {
+    if (c.querySelector('.qc-name')?.textContent.includes(cmd)) c.classList.add('running');
+  });
+
+  if (typeof vscode !== 'undefined') {
+    vscode.postMessage({ type: 'runTerminalCommand', command: cmd });
+  }
+}
+
+function stopCmd() {
+  if (typeof vscode !== 'undefined') vscode.postMessage({ type: 'killTerminalCommand' });
+  addLine('Stopping...', 'stderr');
+}
+
+function runCustom() {
+  const input = document.getElementById('cmdInput');
+  const cmd = input.value.trim();
+  if (!cmd) return;
+  input.value = '';
+  runCmd(cmd);
+}
+
+function clearTerm() {
+  document.getElementById('termOut').innerHTML = '<div class="term-empty">Run a command to see output here.</div>';
+  setTermState('idle', 'Terminal');
+  document.getElementById('errLinkBtn').style.display = 'none';
+}
+
+function toggleTerm() {
+  const out = document.getElementById('termOut');
+  termMinimized = !termMinimized;
+  out.classList.toggle('min', termMinimized);
+  document.getElementById('termToggle').innerHTML = termMinimized
+    ? '<svg viewBox="0 0 16 16"><path d="M3 6.5L8 11l5-4.5H3z"/></svg>'
+    : '<svg viewBox="0 0 16 16"><path d="M3 9.5L8 5l5 4.5H3z"/></svg>';
+}
+
+/* ─── OPEN IN REAL TERMINAL ─── */
+function openInTerminal(cmd) {
+  if (typeof vscode !== 'undefined') vscode.postMessage({ type: 'openInRealTerminal', command: cmd });
+}
+function openLastInTerminal() {
+  if (lastCmd) openInTerminal('selfheal ' + lastCmd);
+  else toast('warning', 'No Command', 'Run a command first.');
+}
+function goToLastError() {
+  switchTab('errors');
+  if (errors.length) setTimeout(() => openDetail(0), 100);
+}
+
+/* ─── HISTORY ─── */
+function addHistory(entry) {
+  history.unshift(entry);
+  document.getElementById('histCnt').textContent = history.length;
+  if (history.length === 1) document.getElementById('secHist').classList.remove('collapsed');
+  renderHistory();
+}
+function renderHistory() {
+  const list = document.getElementById('histList');
+  document.getElementById('histEmpty').style.display = history.length ? 'none' : 'block';
+  list.querySelectorAll('.h-item').forEach(x => x.remove());
+  history.forEach((h) => {
+    const isOk = h.exitCode === 0, isStopped = h.exitCode === 130;
+    const el = document.createElement('div');
+    el.className = 'h-item';
+    el.innerHTML = `
+      <div class="h-dot ${isOk ? 'ok' : isStopped ? 'stop' : 'fail'}"></div>
+      <div class="h-body"><div class="h-cmd">selfheal ${esc(h.command)}</div><div class="h-meta">${h.time} &middot; ${h.duration || '--'}</div></div>
+      <span class="h-tag ${isOk ? 'ok' : 'fail'}">${isOk ? 'OK' : isStopped ? 'STOP' : 'FAIL'}</span>`;
+    el.onclick = () => {
+      if (!isOk && !isStopped && h.errorIndex != null) { switchTab('errors'); setTimeout(() => openDetail(h.errorIndex), 100); }
+      else runCmd(h.command);
+    };
+    list.appendChild(el);
+  });
+}
+
+/* ─── ERRORS ─── */
+function addError(err) {
+  errors.unshift(err);
+  lastHadError = true;
+  renderErrors();
+  document.getElementById('errLinkBtn').style.display = 'flex';
+  toast(err.fix ? 'warning' : 'error', err.fix ? 'Error Diagnosed' : 'Command Failed',
+    esc(err.errorMsg || '').substring(0, 80), 'View Details', () => { switchTab('errors'); openDetail(0); });
+}
+
+function renderErrors() {
+  const list = document.getElementById('errList');
+  document.getElementById('errEmpty').style.display = errors.length ? 'none' : 'flex';
+  document.getElementById('errCount').textContent = errors.length;
+  const b = document.getElementById('errBadge');
+  b.textContent = errors.length; b.style.display = errors.length ? 'inline' : 'none';
+  list.querySelectorAll('.ec').forEach(c => c.remove());
+  errors.forEach((err, i) => {
+    const hasFix = err.fix && err.fix.trim();
+    const card = document.createElement('div');
+    card.className = 'ec ' + (hasFix ? 'has-fix' : 'no-fix');
+    card.onclick = () => openDetail(i);
+    card.innerHTML = `
+      <div class="ec-top">
+        <div class="ec-dot ${hasFix ? 'fix' : 'nofix'}"></div>
+        <div class="ec-info">
+          <div class="ec-cmd">$ selfheal ${esc(err.command || '')}</div>
+          <div class="ec-msg">${esc(err.errorMsg || '')}</div>
+        </div>
+        <div class="ec-time">${err.time || ''}</div>
+      </div>
+      <div class="ec-tags">
+        <span class="ec-tag ${hasFix ? 'fix' : 'nofix'}">${hasFix ? 'Fix Available' : 'Unresolved'}</span>
+        ${err.exitCode != null ? `<span style="font-size:8px;color:var(--muted);font-family:var(--mono)">exit ${err.exitCode}</span>` : ''}
+      </div>
+      ${err.explanation ? `<div class="ec-diag"><span class="ec-diag-lbl">Diagnosis</span>${esc(err.explanation)}</div>` : ''}
+      ${hasFix ? `<div class="ec-diag"><span class="ec-diag-lbl">Fix</span><span class="ec-fix">${esc(err.fix)}</span></div>` : ''}
+      ${err.files && err.files.length ? `<div class="ec-files">${err.files.map(f => `<span class="ec-file" onclick="event.stopPropagation();openFile('${esc(f)}')">${ICONS.file} ${esc(f)}</span>`).join('')}</div>` : ''}`;
+    list.appendChild(card);
+  });
+}
+
+function openDetail(i) {
+  const err = errors[i]; if (!err) return;
+  const hasFix = err.fix && err.fix.trim();
+  document.getElementById('dpTitle').textContent = hasFix ? 'Fix Available' : 'Error Details';
+  let h = '';
+  h += `<div><span class="ec-tag ${hasFix ? 'fix' : 'nofix'}">${hasFix ? 'Fix Available' : 'Unresolved'}</span></div>`;
+  h += `<div><div class="dp-lbl">Command</div><div class="dp-code cmd">$ selfheal ${esc(err.command || '')}</div></div>`;
+  h += `<div><div class="dp-lbl">Error Output</div><div class="dp-code err">${esc(err.stderr || err.errorMsg || 'No details')}</div></div>`;
+  if (err.explanation) h += `<div><div class="dp-lbl">AI Diagnosis</div><div class="dp-explain">${esc(err.explanation)}</div></div>`;
+  if (hasFix) h += `<div><div class="dp-lbl">Suggested Fix</div><div class="dp-code fix">${esc(err.fix)}</div></div>`;
+  if (err.files && err.files.length) {
+    h += `<div><div class="dp-lbl">Files to Change</div>`;
+    err.files.forEach(f => { h += `<div class="dp-file" onclick="openFile('${esc(f)}')">${ICONS.file} ${esc(f)}</div>`; });
+    h += `</div>`;
+  }
+  if (hasFix) h += `<button class="dp-btn green" onclick="copyFix(${i})">Copy Fix Command</button>`;
+  if (hasFix) h += `<button class="dp-btn primary" onclick="openFixInTerminal(${i})">Run Fix in Terminal</button>`;
+  h += `<button class="dp-btn ghost" onclick="rerunCmd(${i})">Re-run Command</button>`;
+  if (!err.explanation) h += `<button class="dp-btn ghost" onclick="askAi(${i})">Ask AI for Diagnosis</button>`;
+  document.getElementById('dpBody').innerHTML = h;
+  document.getElementById('detailOverlay').classList.add('show');
+}
+
+function closeDetail() { document.getElementById('detailOverlay').classList.remove('show'); }
+function copyFix(i) { const e = errors[i]; if (!e || !e.fix) return; navigator.clipboard?.writeText(e.fix); toast('success', 'Copied', 'Fix command copied.'); closeDetail(); }
+function rerunCmd(i) { const e = errors[i]; if (!e) return; closeDetail(); switchTab('config'); runCmd(e.command); }
+function openFixInTerminal(i) { const e = errors[i]; if (!e || !e.fix) return; closeDetail(); openInTerminal(e.fix); }
+function openFile(p) { if (typeof vscode !== 'undefined') vscode.postMessage({ type: 'openFile', path: p }); }
+function askAi(i) { const e = errors[i]; if (!e) return; if (typeof vscode !== 'undefined') vscode.postMessage({ type: 'diagnoseError', error: e }); closeDetail(); toast('success', 'Analyzing', 'AI is diagnosing...'); }
+
+/* ─── CONFIG ─── */
+function saveConfig() {
+  const key = document.getElementById('cfgKey').value.trim();
+  const th = document.getElementById('cfgThresh').value;
+  if (typeof vscode !== 'undefined') vscode.postMessage({ type: 'saveConfig', apiKey: key, threshold: parseInt(th) });
+  toast('success', 'Saved', 'Settings updated.');
+}
+
+/* ─── MESSAGE HANDLER ─── */
+let _cmdStart = null;
+window.addEventListener('message', e => {
+  const msg = e.data;
+  switch (msg.type) {
+    case 'switchTab': switchTab(msg.tab); break;
+    case 'terminalOutput': addLine(msg.text || msg.line || '', msg.stream || 'stdout'); break;
+    case 'terminalDone': {
+      termRunning = false;
+      document.getElementById('stopBtn').style.display = 'none';
+      document.querySelectorAll('.qc-item.running').forEach(c => c.classList.remove('running'));
+      const code = msg.code ?? 0;
+      const dur = _cmdStart ? ((Date.now() - _cmdStart) / 1000).toFixed(1) + 's' : '--';
+      if (code === 0) { addLine('Done.', 'ok'); setTermState('ok', 'Completed'); }
+      else if (code === 130) { addLine('Stopped.', 'info'); setTermState('idle', 'Stopped'); }
+      else { addLine('Failed (exit ' + code + ')', 'stderr'); setTermState('err', 'Failed'); }
+      addHistory({ command: msg._command || lastCmd || 'unknown', exitCode: code, time: new Date().toLocaleTimeString('en', { hour12: false }), duration: dur, errorIndex: code !== 0 && code !== 130 ? 0 : null });
+      _cmdStart = null;
+      break;
+    }
+    case 'terminalError':
+      addLine('ERROR: ' + msg.message, 'stderr');
+      termRunning = false; setTermState('err', 'Error');
+      document.getElementById('stopBtn').style.display = 'none';
+      document.querySelectorAll('.qc-item.running').forEach(c => c.classList.remove('running'));
+      break;
+    case 'capturedError': addError(msg.error); break;
+    case 'cmdStarted': _cmdStart = Date.now(); break;
+  }
+});
+
+renderHistory(); renderErrors();
+</script>
+</body>
+</html>
